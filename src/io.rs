@@ -112,7 +112,7 @@ pub(crate) fn read_variant_i64(input: &mut impl Read) -> ReadResult<i64> {
 }
 
 #[inline]
-pub(crate) fn read_variant_u64(input: &mut impl Read) -> ReadResult<(u64, usize)> {
+pub(crate) fn read_variant_u64(input: &mut (impl Read + ?Sized)) -> ReadResult<(u64, usize)> {
     let mut byte = [0u8; 1];
     let mut res = 0u64;
     for ii in 0..10 {
@@ -184,7 +184,7 @@ pub(crate) fn write_variant_u32(output: &mut impl Write, value: u32) -> WriteRes
 }
 
 #[inline]
-pub(crate) fn read_u64(input: &mut impl Read) -> ReadResult<u64> {
+pub(crate) fn read_u64(input: &mut (impl Read + ?Sized)) -> ReadResult<u64> {
     let mut buf = [0u8; 8];
     input.read_exact(&mut buf)?;
     Ok(u64::from_be_bytes(buf))
@@ -199,7 +199,7 @@ pub(crate) fn write_u64(output: &mut impl Write, value: u64) -> WriteResult<()> 
 }
 
 #[inline]
-pub(crate) fn read_u8(input: &mut impl Read) -> ReadResult<u8> {
+pub(crate) fn read_u8(input: &mut (impl Read + ?Sized)) -> ReadResult<u8> {
     let mut buf = [0u8; 1];
     input.read_exact(&mut buf)?;
     Ok(buf[0])
@@ -315,7 +315,7 @@ pub(crate) fn read_multi_bit_signal_time_delta(bytes: &[u8], offset: u32) -> Rea
 
 /// Reads ZLib compressed bytes.
 pub(crate) fn read_zlib_compressed_bytes(
-    input: &mut (impl Read + Seek),
+    input: &mut (impl Read + Seek + ?Sized),
     uncompressed_length: u64,
     compressed_length: u64,
     allow_uncompressed: bool,
@@ -364,7 +364,7 @@ pub(crate) fn write_compressed_bytes(
 }
 
 #[inline]
-pub(crate) fn read_bytes(input: &mut impl Read, len: usize) -> ReadResult<Vec<u8>> {
+pub(crate) fn read_bytes(input: &mut (impl Read + ?Sized), len: usize) -> ReadResult<Vec<u8>> {
     let mut buf: Vec<u8> = Vec::with_capacity(len);
     input.take(len as u64).read_to_end(&mut buf)?;
     Ok(buf)
@@ -1485,7 +1485,7 @@ enum SignalDataLoc {
 }
 
 pub(crate) fn read_signal_locs(
-    input: &mut (impl Read + Seek),
+    input: &mut (impl Read + Seek + ?Sized),
     chain_len_offset: u64,
     section_kind: DataSectionKind,
     max_handle: u64,
