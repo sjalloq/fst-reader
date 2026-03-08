@@ -1266,10 +1266,17 @@ pub(crate) fn read_frame(
 pub(crate) fn skip_frame(input: &mut (impl Read + Seek), section_start: u64) -> ReadResult<()> {
     // we skip the section header (section_length, start_time, end_time, ???)
     input.seek(SeekFrom::Start(section_start + 4 * 8))?;
-    let (_uncompressed_length, _) = read_variant_u64(input)?;
+    let (uncompressed_length, _) = read_variant_u64(input)?;
     let (compressed_length, _) = read_variant_u64(input)?;
     let (_max_handle, _) = read_variant_u64(input)?;
-    input.seek(SeekFrom::Current(compressed_length as i64))?;
+    // When compressed_length is 0, the frame is stored uncompressed;
+    // skip uncompressed_length bytes instead.
+    let skip_len = if compressed_length == 0 {
+        uncompressed_length
+    } else {
+        compressed_length
+    };
+    input.seek(SeekFrom::Current(skip_len as i64))?;
     Ok(())
 }
 
